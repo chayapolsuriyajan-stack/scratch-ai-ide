@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>GPU kernel test</title>
+<pre id="out">running…</pre>
+<script type="module">
+import {TicTacToeReinforceKernel, THETA_LEN} from './tictactoe-reinforce.js';
+const out = document.getElementById('out');
+const log = s => { out.textContent += '\n' + s; };
+try {
+  if (!navigator.gpu) throw new Error('navigator.gpu missing (no WebGPU)');
+  const adapter = await navigator.gpu.requestAdapter({powerPreference: 'high-performance'});
+  const device = await adapter.requestDevice();
+  log('adapter: ' + JSON.stringify(adapter.info ? {vendor: adapter.info.vendor, arch: adapter.info.architecture, desc: adapter.info.description} : {}));
+  const k = await TicTacToeReinforceKernel.create(device);
+  const params = new URLSearchParams(location.search);
+  const n = Number(params.get('n') || 1024), batches = Number(params.get('b') || 40), opp = Number(params.get('opp') ?? 2);
+  let theta = new Float32Array(THETA_LEN), baseline = 0;
+  const t0 = performance.now();
+  for (let b = 0; b < batches; b++) {
+    const r = await k.run({theta, n, oppMode: opp, baseline, alpha: 300});
+    theta = r.theta;
+    baseline += 0.1 * ((r.wins - r.losses) / n - baseline);
+    if (b % Math.max(1, batches / 8 | 0) === 0 || b === batches - 1)
+      log(`batch ${b + 1}: W ${(100 * r.wins / n).toFixed(1)} L ${(100 * r.losses / n).toFixed(1)} D ${(100 * r.draws / n).toFixed(1)}`);
+  }
+  const secs = (performance.now() - t0) / 1000;
+  log(`${n * batches} episodes in ${secs.toFixed(2)}s = ${Math.round(n * batches / secs * 60).toLocaleString()} episodes/min`);
+  window.RESULT = out.textContent;
+} catch (e) { log('ERROR ' + e.message); window.RESULT = out.textContent; }
+</script>

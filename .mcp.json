@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "scratch-ai-ide": {
+      "command": "node",
+      "args": ["mcp-server/src/index.js"]
+    }
+  }
+}

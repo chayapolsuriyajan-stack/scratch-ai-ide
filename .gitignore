@@ -1,0 +1,5 @@
+gui/
+tools/
+node_modules/
+workspace/
+*.log

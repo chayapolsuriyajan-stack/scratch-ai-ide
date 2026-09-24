@@ -1,0 +1,17 @@
+{
+  "name": "scratch-ai-ide-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP server that lets an AI read/edit/run projects in the Scratch AI IDE via goboscript",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "jszip": "^3.10.1",
+    "ws": "^8.18.0",
+    "zod": "^3.24.0"
+  }
+}

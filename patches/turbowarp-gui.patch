@@ -1,0 +1,32 @@
+diff --git a/src/lib/vm-manager-hoc.jsx b/src/lib/vm-manager-hoc.jsx
+index d88dda1..4f557de 100644
+--- a/src/lib/vm-manager-hoc.jsx
++++ b/src/lib/vm-manager-hoc.jsx
+@@ -14,6 +14,7 @@ import {
+     projectError
+ } from '../reducers/project-state';
+ import log from './log';
++import {installAiIde} from '../../../gui-bridge/index.js';
+ 
+ /**
+  * List of fonts that could be used by security prompts.
+@@ -40,6 +41,7 @@ const vmManagerHOC = function (WrappedComponent) {
+         componentDidMount () {
+             if (!this.props.vm.initialized) {
+                 window.vm = this.props.vm;
++                installAiIde(this.props.vm);
+                 try {
+                     this.audioEngine = new AudioEngine();
+                     this.props.vm.attachAudioEngine(this.audioEngine);
+diff --git a/webpack.config.js b/webpack.config.js
+index 5060dbc..7c3921e 100644
+--- a/webpack.config.js
++++ b/webpack.config.js
+@@ -71,6 +71,7 @@ const base = {
+             loader: 'babel-loader',
+             include: [
+                 path.resolve(__dirname, 'src'),
++                path.resolve(__dirname, '../gui-bridge'), // Scratch AI IDE: MCP bridge + GPU accelerator
+                 /node_modules[\\/]scratch-[^\\/]+[\\/]src/,
+                 /node_modules[\\/]pify/,
+                 /node_modules[\\/]@vernier[\\/]godirect/
