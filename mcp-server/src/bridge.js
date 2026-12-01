@@ -8,13 +8,27 @@ let page = null;
 let nextId = 1;
 const pending = new Map();
 
+// Binding to loopback doesn't stop web pages: any site open in the user's browser can dial
+// ws://127.0.0.1 and pose as the IDE. Browsers always send Origin, so require a local one
+// (non-browser clients send none).
+const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
+
 export const startBridge = () => {
-    const wss = new WebSocketServer({host: '127.0.0.1', port: BRIDGE_PORT});
+    const wss = new WebSocketServer({
+        host: '127.0.0.1',
+        port: BRIDGE_PORT,
+        verifyClient: ({origin}) => !origin || LOCAL_ORIGIN.test(origin)
+    });
     wss.on('connection', ws => {
         page = ws; // newest tab wins
         ws.on('message', raw => {
-            const msg = JSON.parse(raw.toString());
-            const p = pending.get(msg.id);
+            let msg;
+            try {
+                msg = JSON.parse(raw.toString());
+            } catch {
+                return; // a malformed frame must not crash the server
+            }
+            const p = pending.get(msg?.id);
             if (!p) return;
             pending.delete(msg.id);
             clearTimeout(p.timer);
